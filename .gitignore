@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environments
+venv/
+env/
+.env
+.venv
+
+# Project Data & Vector Store
+# We don't want to push massive local databases to GitHub!
+data/vectorstore/
+
+# IDEs and OS files
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Temporary Scratch Files
+scratch.py
