@@ -1,5 +1,11 @@
 import os
 import sys
+
+# Configure stdout to handle unicode characters like '\u2192' to avoid UnicodeEncodeError
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
+# [Antigravity]: Hello from the AI! I can edit your files directly. :)
 from src.config import VECTORSTORE_PATH
 from src.ingestion.loader import load_directory
 from src.ingestion.chunker import chunk_documents
@@ -7,6 +13,8 @@ from src.ingestion.vectorstore import (
     build_vectorstore,
     load_vectorstore,
     vectorstore_exists,
+    save_chunks,
+    load_chunks,
 )
 from src.ingestion.scraper import scrape_multiple_urls
 from src.retrieval.retriever import retrieve
@@ -17,10 +25,10 @@ from src.llm.query_rewriter import rewrite_query, decompose_query
 # ── Constants ─────────────────────────────────────────────────────────────────
 DOCUMENTS_DIR = "data/documents"
 BANNER = """
-╔══════════════════════════════════════════════════════╗
-║           Advanced RAG Application                   ║
-║     Powered by Mistral AI + ChromaDB + LangChain     ║
-╚══════════════════════════════════════════════════════╝
+======================================================
+            Advanced RAG Application                   
+      Powered by Mistral AI + ChromaDB + LangChain     
+======================================================
 """
 
 
@@ -49,12 +57,17 @@ def initialize(force_rebuild: bool = False):
     """
     print(BANNER)
 
-    chunks = load_all_chunks()
-
     if force_rebuild or not vectorstore_exists():
-        print("\nNo vector store found. Building from scratch...")
+        print("\nNo vector store found or rebuild forced. Building from scratch...")
+        chunks = load_all_chunks()
+        save_chunks(chunks)
         vs = build_vectorstore(chunks)
     else:
+        chunks = load_chunks()
+        if not chunks:
+            print("\nChunks cache not found. Re-parsing documents...")
+            chunks = load_all_chunks()
+            save_chunks(chunks)
         vs = load_vectorstore()
 
     llm = get_llm()
@@ -85,6 +98,7 @@ def ingest_urls(urls: list[str], chunks: list, vs):
 
     # Also add to our in-memory chunks list for BM25
     chunks.extend(web_chunks)
+    save_chunks(chunks)
     return chunks, vs
 
 
@@ -141,6 +155,7 @@ Or just type any question to query your documents!
         elif user_input.lower() == "/rebuild":
             print("\nRebuilding vector store from scratch...")
             chunks = load_all_chunks()
+            save_chunks(chunks)
             vs     = build_vectorstore(chunks)
             print("Rebuild complete!")
 

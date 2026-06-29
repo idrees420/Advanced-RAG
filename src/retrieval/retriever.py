@@ -11,7 +11,7 @@ from src.config import TOP_K_RETRIEVAL, TOP_K_FINAL
 # We load this once at module level so it isn't reloaded on every query.
 # This model is ~90MB and downloads automatically on first use.
 print("  Loading re-ranker model...")
-RERANKER = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
+RERANKER = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2", local_files_only=True)
 print("  Re-ranker loaded.")
 
 
@@ -154,7 +154,7 @@ def rerank(
 
     top_docs = [doc for _, doc in scored[:top_k]]
 
-    print(f"  Re-ranking: {len(candidates)} candidates → top {len(top_docs)} chunks")
+    print(f"  Re-ranking: {len(candidates)} candidates -> top {len(top_docs)} chunks")
     return top_docs
 
 

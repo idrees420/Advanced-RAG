@@ -59,7 +59,7 @@ Rewritten query:"""
     rewritten = response.content.strip()
 
     if rewritten != query:
-        print(f"  Query rewritten: '{query}' → '{rewritten}'")
+        print(f"  Query rewritten: '{query}' -> '{rewritten}'")
 
     return rewritten
 

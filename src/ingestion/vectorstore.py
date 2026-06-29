@@ -4,6 +4,7 @@ from chromadb.config import Settings
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_core.documents import Document
+import pickle
 
 from src.config import (
     EMBEDDING_MODEL,
@@ -38,7 +39,7 @@ def get_embedding_model() -> HuggingFaceEmbeddings:
     print("  Loading embedding model (first time downloads ~80MB)...")
     embeddings = HuggingFaceEmbeddings(
         model_name=EMBEDDING_MODEL,
-        model_kwargs={"device": "cpu"},
+        model_kwargs={"device": "cpu", "local_files_only": True},
         encode_kwargs={"normalize_embeddings": True},
     )
     print("  Embedding model loaded.")
@@ -107,3 +108,27 @@ def vectorstore_exists() -> bool:
     """
     chroma_db_file = os.path.join(VECTORSTORE_PATH, "chroma.sqlite3")
     return os.path.exists(chroma_db_file)
+
+
+def save_chunks(chunks: list[Document]):
+    """
+    Saves chunks to disk using pickle to avoid re-parsing documents.
+    """
+    os.makedirs(VECTORSTORE_PATH, exist_ok=True)
+    chunks_path = os.path.join(VECTORSTORE_PATH, "chunks.pkl")
+    with open(chunks_path, "wb") as f:
+        pickle.dump(chunks, f)
+    print(f"  Saved {len(chunks)} chunks to {chunks_path}")
+
+
+def load_chunks() -> list[Document]:
+    """
+    Loads chunks from disk using pickle.
+    """
+    chunks_path = os.path.join(VECTORSTORE_PATH, "chunks.pkl")
+    if not os.path.exists(chunks_path):
+        return []
+    with open(chunks_path, "rb") as f:
+        chunks = pickle.load(f)
+    print(f"  Loaded {len(chunks)} chunks from {chunks_path}")
+    return chunks
